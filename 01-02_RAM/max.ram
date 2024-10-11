@@ -1,0 +1,19 @@
+READ 1            
+READ 2            
+LOOP:
+  LOAD 1          
+  SUB =1          
+  JZ END          
+  STORE 1         
+  READ 3          
+  LOAD 3          
+  SUB 2           
+  JGTZ UPDATE     
+  JMP LOOP        
+UPDATE:
+  LOAD 3          
+  STORE 2         
+  JMP LOOP        
+END:
+  WRITE 2         
+  HALT           
