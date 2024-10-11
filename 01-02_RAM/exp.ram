@@ -1,0 +1,22 @@
+READ 1           
+LOAD =1          
+STORE 2          
+
+LOAD 1           
+STORE 3          
+
+LOOP:
+  LOAD 3         
+  JZ END         
+  LOAD 2         
+  MUL =2         
+  STORE 2        
+  LOAD 3         
+  SUB =1         
+  STORE 3        
+  JMP LOOP      
+
+END:
+  LOAD 2         
+  WRITE 0        
+  HALT           
