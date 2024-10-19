@@ -4,84 +4,40 @@
 
 struct Node
 {
-    PNode   Next;
-    TElem   Elem;
+    PNode Next;
+    TElem Elem;
 };
 
 struct LnkList
 {
-    PNode   First;
-    PNode   Last;
+    PNode First;
+    PNode Last;
 };
 
-
-void FastCat(LList L1, LList L2) {
-    if (L1 == NULL || L2 == NULL) Error("FastCat: incorrect list!");
-    if (IsEmpty(L1)) {
-        L1->First = L2->First;
-        L1->Last = L2->Last;
-    } else if (!IsEmpty(L2)) {
-        L1->Last->Next = L2->First;
-        L1->Last = L2->Last;
-    }
-    L2->First = NULL;
-    L2->Last = NULL;
-}
-
-
-LList FreshCat(LList L1, LList L2) {
-    LList NewList = MakeEmpty(NULL);
-    PNode P = L1->First;
-    while (P != NULL) {
-        InsertEnd(P->Elem, NewList);
-        P = P->Next;
-    }
-    P = L2->First;
-    while (P != NULL) {
-        InsertEnd(P->Elem, NewList);
-        P = P->Next;
-    }
-    return NewList;
-}
-
-
-LList Cut(LList L, PNode P) {
-    if (L == NULL || P == NULL) Error("Cut: incorrect input!");
-    LList NewList = MakeEmpty(NULL);
-    PNode Current = L->First;
-    while (Current != P && Current != NULL) {
-        Current = Current->Next;
-    }
-    if (Current == P) {
-        NewList->First = P->Next;
-        NewList->Last = L->Last;
-        L->Last = P;
-        P->Next = NULL;
-    }
-    return NewList;
-}
-
-
-
+// Создаёт пустой список
 LList MakeEmpty(LList L)
 {
     LList PL;
-    if(L != NULL) RemoveList(&L);
+    if (L != NULL) 
+        RemoveList(&L);
     PL = malloc(sizeof(struct LnkList));
-    if(PL == NULL) Error("MakeEmpty: out of memory!");
+    if (PL == NULL) 
+        Error("MakeEmpty: out of memory!");
     PL->First = NULL;
     PL->Last = NULL;
     return PL;
 }
 
+// Удаляет непустой список
 void RemoveList(LList *PL)
 {
-    PNode T,P;
-    if(PL == NULL) Error("RemoveList: incorrect pointer!");
+    if (PL == NULL || *PL == NULL) 
+        Error("RemoveList: incorrect pointer or empty list!");
+    
+    PNode T, P;
     LList L = *PL;
-    if(L == NULL) return;
     P = L->First;
-    while(P != NULL){
+    while (P != NULL) {
         T = P->Next;
         free(P);
         P = T;
@@ -90,20 +46,25 @@ void RemoveList(LList *PL)
     *PL = NULL;
 }
 
-
-void Delete( TElem X, LList L )
+// Удаляет элемент X из списка L
+void Delete(TElem X, LList L)
 {
-    PNode P,C;
-    if(L == NULL) Error("Delete: incorrect list!");
-    if(Member(X,L)){
-        P = L->First;
-        C = L->First;
-        while(C != NULL){
-            if(C->Elem == X){
-                if(C->Next == NULL) L->Last = P;
-                if(C->Next == NULL && P == C) L->Last = NULL;
-                if(P == C) L->First = C->Next;
-                else P->Next = C->Next;
+    if (L == NULL) 
+        Error("Delete: list is NULL!");
+
+    if (Member(X, L)) {
+        PNode P = L->First;
+        PNode C = L->First;
+        while (C != NULL) {
+            if (C->Elem == X) {
+                if (C->Next == NULL) 
+                    L->Last = P;  // последний элемент списка
+                if (C->Next == NULL && P == C) 
+                    L->Last = NULL;  // единственный элемент списка
+                if (P == C) 
+                    L->First = C->Next;  // первый элемент списка
+                else 
+                    P->Next = C->Next;
                 free(C);
                 break;
             }
@@ -113,98 +74,120 @@ void Delete( TElem X, LList L )
     }
 }
 
+// Проверяет, пуст ли список
 int IsEmpty(LList L)
 {
-    if(L == NULL) Error("IsEmpty: incorrect list!");
+    if (L == NULL) 
+        Error("IsEmpty: list is NULL!");
     return L->First == NULL;
 }
 
+// Проверяет, является ли P последним узлом в списке
 int IsLast(PNode P)
 {
-    if(P == NULL) Error( "IsLast: incorrect pointer on input!" );
+    if (P == NULL) 
+        Error("IsLast: node is NULL!");
     return P->Next == NULL;
 }
 
-PNode Member( TElem X, LList L )
+// Возвращает указатель на узел с элементом X, если он есть в списке
+PNode Member(TElem X, LList L)
 {
-    PNode P;
-    if(L == NULL) Error("Member: incorrect list!");
-    P = L->First;
-    while(P != NULL){
-        if(P->Elem == X) break;
+    if (L == NULL) 
+        Error("Member: list is NULL!");
+
+    PNode P = L->First;
+    while (P != NULL) {
+        if (P->Elem == X) 
+            return P;
         P = P->Next;
     }
-    return P;
+    return NULL;
 }
 
-void InsertBeg( TElem X, LList L )
+// Вставляет элемент X в начало списка L
+void InsertBeg(TElem X, LList L)
 {
-    PNode T;
-    if(L == NULL) Error("InsertBeg: incorrect list!");
-    T = malloc(sizeof(struct Node));
-    if(T == NULL) Error("InsertBeg: out of memory!");
+    if (L == NULL) 
+        Error("InsertBeg: list is NULL!");
+
+    PNode T = malloc(sizeof(struct Node));
+    if (T == NULL) 
+        Error("InsertBeg: out of memory!");
+    
     T->Elem = X;
     T->Next = L->First;
-    if(IsEmpty(L)) L->Last = T;
+    if (IsEmpty(L)) 
+        L->Last = T;
     L->First = T;
 }
 
-void InsertEnd( TElem X, LList L )
+// Вставляет элемент X в конец списка L
+void InsertEnd(TElem X, LList L)
 {
-    PNode T;
-    if(L == NULL) Error("InsertEnd: incorrect list!");
-    T = malloc(sizeof(struct Node));
-    if(T == NULL) Error("InsertEnd: out of memory!");
+    if (L == NULL) 
+        Error("InsertEnd: list is NULL!");
+
+    PNode T = malloc(sizeof(struct Node));
+    if (T == NULL) 
+        Error("InsertEnd: out of memory!");
+
     T->Elem = X;
     T->Next = NULL;
-    if(IsEmpty(L)) {
+    if (IsEmpty(L)) {
         L->First = T;
         L->Last = T;
-    }
-    else {
+    } else {
         L->Last->Next = T;
         L->Last = T;
     }
 }
 
-PNode First( LList L )
+// Возвращает указатель на первый узел списка L
+PNode First(LList L)
 {
-    if(L == NULL) Error("First: incorrect list!");
+    if (L == NULL) 
+        Error("First: list is NULL!");
     return L->First;
 }
 
-PNode Next( PNode P )
+// Возвращает указатель на следующий узел
+PNode Next(PNode P)
 {
-    if(P == NULL) Error( "Next: incorrect pointer on input!" );
+    if (P == NULL) 
+        Error("Next: node is NULL!");
     return P->Next;
 }
 
-LList Head( LList L )
+// Возвращает указатель на структуру LList
+LList Head(LList L)
 {
     return L;
 }
 
-TElem Get( PNode P )
+// Возвращает элемент из узла P
+TElem Get(PNode P)
 {
-    if(P == NULL) Error( "Get: incorrect pointer on input!" );
+    if (P == NULL) 
+        Error("Get: node is NULL!");
     return P->Elem;
 }
 
-void PrintList( LList L )
+// Печатает элементы списка L
+void PrintList(LList L)
 {
-    if(L == NULL) {
-        printf("PrintList: incorrect list!\n");
+    if (L == NULL) {
+        printf("PrintList: list is NULL!\n");
         return;
     }
-    PNode P = First( L );
-    if(IsEmpty( L )) printf( "Empty list" );
-    else
-    {
-        while(P != NULL)
-        {
+
+    PNode P = First(L);
+    if (IsEmpty(L)) 
+        printf("Empty list");
+    else {
+        while (P != NULL) {
             printf("%d ", Get(P));
             P = Next(P);
         }
     }
 }
-
