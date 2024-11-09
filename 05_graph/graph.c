@@ -1,8 +1,12 @@
+// graph.c
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "err.h"
 #include "graph.h"
 #include "lqueue.h"
+
+#define max 100 // Definujte hodnotu pre 'max' alebo zahrňte z "graph.h"
 
 struct GraphRecord {
     int adj[max][max];
@@ -18,7 +22,10 @@ Graph CreateGraph(int NodesCount) {
     }
 
     Graph G = malloc(sizeof(struct GraphRecord));
-    if (G == NULL) Error("Out of space!!!");
+    if (G == NULL) {
+        Error("Out of space!!!");
+        return NULL; // Pridajte return, aby ste sa vyhli ďalšiemu kódu pri G == NULL
+    }
     G->nodes = NodesCount;
     ClearVisited(G); // Initialize visited nodes
     return G;
@@ -75,7 +82,11 @@ void dfs(Graph G, int start) {
     // Reset visitation status of all nodes
     ClearVisited(G);
 
-    // Start DFS traversal for each unvisited node to cover disconnected components
+    // Start DFS traversal from the specified start node
+    printf("Component starting from node %d:\n", start);
+    dfs2(G, start);
+
+    // Continue DFS traversal for any remaining unvisited nodes (disconnected components)
     for (int v = 0; v < G->nodes; v++) {
         if (G->visited[v] == 0) { // Unvisited node
             printf("Component starting from node %d:\n", v);
@@ -99,10 +110,9 @@ void dfs2(Graph G, int v) {
         }
     }
 
-    // Mark node as fully processed
-    G->visited[v] = 2;
+    // Mark node as fully processed (optional)
+    // G->visited[v] = 2; // Tento riadok môžete odstrániť, ak nechcete používať hodnotu 2
 }
-
 
 // Depth-First Spanning Tree (DFSS) function
 void dfsst(Graph G, int start) {
@@ -117,6 +127,14 @@ void dfsst(Graph G, int start) {
     // Start DFS from the specified starting node
     printf("DFS Spanning Tree starting from node %d:\n", start);
     dfsst2(G, start); // Call the recursive helper function
+
+    // Continue DFS Spanning Tree for any remaining unvisited nodes (disconnected components)
+    for (int v = 0; v < G->nodes; v++) {
+        if (G->visited[v] == 0) { // Unvisited node
+            printf("DFS Spanning Tree starting from node %d:\n", v);
+            dfsst2(G, v);
+        }
+    }
 }
 
 // Helper function for DFS Spanning Tree recursion
@@ -134,33 +152,36 @@ void dfsst2(Graph G, int v) {
 }
 
 // Breadth-First Search traversal with component checking
-// Breadth-First Search traversal with component checking
 void bfs(Graph G, int start) {
-    // Проверка на недопустимые аргументы
+    // Argument validation
     if (G == NULL || start < 0 || start >= G->nodes) {
         printf("Invalid argument for BFS.\n");
         return;
     }
 
-    // Очистка статуса посещения узлов
+    // Clear visitation status
     ClearVisited(G);
 
-    // Инициализация очереди для BFS
+    // Initialize queue for BFS
     LQueue Q = CreateQueue();
+    if (Q == NULL) {
+        printf("Queue creation failed.\n");
+        return;
+    }
 
-    // Запуск BFS для каждого несвязного компонента
+    // Start BFS traversal for each unconnected component
     for (int v = 0; v < G->nodes; v++) {
-        if (G->visited[v] == 0) { // Узел ещё не посещен
+        if (G->visited[v] == 0) { // Unvisited node
             printf("Component starting from node %d:\n", v);
             Enqueue(v, Q);
             G->visited[v] = 1;
 
-            // Обход смежных узлов
+            // BFS traversal
             while (!IsEmptyQueue(Q)) {
                 int u = FrontAndDequeue(Q);
                 printf("Visited node: %d\n", u);
 
-                // Проверка всех смежных узлов
+                // Check all adjacent nodes
                 for (int w = 0; w < G->nodes; w++) {
                     if (G->adj[u][w] == 1 && G->visited[w] == 0) {
                         Enqueue(w, Q);
@@ -171,78 +192,52 @@ void bfs(Graph G, int start) {
         }
     }
 
-    // Освобождение памяти, выделенной под очередь
+    // Free the queue
     MakeEmptyQueue(Q);
     RemoveQueue(&Q);
 }
 
 // Breadth-First Spanning Tree (BFSS) function
 void bfsst(Graph G, int start) {
-
     // Check for invalid arguments
-
     if (G == NULL || G->nodes <= 0 || start < 0 || start >= G->nodes) {
-
         printf("Invalid argument for BFS Spanning Tree.\n");
-
         return;
-
     }
-
 
     // Clear the visited array
-
     ClearVisited(G);
 
-
     // Create a queue for BFS
-
     LQueue Q = CreateQueue();
-
     if (Q == NULL) {
-
         printf("Queue creation failed.\n");
-
         return;
-
     }
 
+    // Loop through all nodes to ensure we cover disconnected components
+    for (int v = 0; v < G->nodes; v++) {
+        if (G->visited[v] == 0) { // If node is not visited
+            printf("BFS Spanning Tree starting from node %d:\n", v);
+            Enqueue(v, Q);
+            G->visited[v] = 1;
 
-    // Start BFS from the specified start node
+            // Process the queue until empty
+            while (!IsEmptyQueue(Q)) {
+                int u = FrontAndDequeue(Q);
 
-    printf("BFS Spanning Tree starting from node %d:\n", start);
-
-    Enqueue(start, Q);
-
-    G->visited[start] = 1;
-
-
-    while (!IsEmptyQueue(Q)) {
-
-        int u = FrontAndDequeue(Q);
-
-
-        for (int w = 0; w < G->nodes; w++) {
-
-            if (G->adj[u][w] == 1 && G->visited[w] == 0) {
-
-                printf("Edge in BFS Spanning Tree: (%d, %d)\n", u, w);
-
-                Enqueue(w, Q);
-
-                G->visited[w] = 1;
-
+                for (int w = 0; w < G->nodes; w++) {
+                    if (G->adj[u][w] == 1 && G->visited[w] == 0) {
+                        printf("Edge in BFS Spanning Tree: (%d, %d)\n", u, w);
+                        Enqueue(w, Q);
+                        G->visited[w] = 1;
+                    }
+                }
             }
-
         }
-
     }
-
 
     // Clean up the queue
-
     MakeEmptyQueue(Q);
-
     RemoveQueue(&Q);
-
 }
