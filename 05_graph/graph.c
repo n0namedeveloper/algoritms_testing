@@ -3,172 +3,120 @@
 #include "graph.h"
 #include "lqueue.h"
 
-struct GraphRecord
-{
-      int adj[max][max];
-      int visited[max];
-      int nodes;
+struct GraphRecord {
+    int adj[max][max];
+    int visited[max];
+    int nodes;
 };
 
-Graph CreateGraph(int NodesCount)
-{
-      Graph G;
+Graph CreateGraph(int NodesCount) {
+    Graph G;
 
-      G = malloc(sizeof(struct GraphRecord));
-      if(G == NULL) Error( "Out of space!!!" );
+    G = malloc(sizeof(struct GraphRecord));
+    if (G == NULL) Error("Out of space!!!");
 
-      G->nodes = NodesCount;
+    G->nodes = NodesCount;
 
-      return G;
+    return G;
 }
 
-
-void DisposeGraph(Graph G)
-{
-     free(G);
+void DisposeGraph(Graph G) {
+    free(G);
 }
 
-
-/* a function to build adjacency matrix of a graph */
-void buildadjm(Graph G)
-   {
-     int i,j;
-     for(i=0;i<G->nodes;i++)
-         for(j=0;j<G->nodes;j++)
-          {
-           printf("enter 1 if there is an edge from %d to %d, otherwise enter 0 \n", i,j);
-           scanf("%d",&(G->adj[i][j]));
-           }
-      }
-
-void printadjm(Graph G)
-{
-     int i,j;
-     for(i=0;i<G->nodes;i++)
-     {
-         for(j=0;j<G->nodes;j++)
-          printf(" %d",G->adj[i][j]);
-         putchar('\n');
-     }
-}
-
-void ClearVisited(Graph G)
-{
-     int n;
-     for(n=0; n<G->nodes; n++)
-         G->visited[n] = 0;
-}
-
-// 3 stavy - 0 (not found), 1 (opened), 2 (closed)
-void dfs(Graph G, int v0)
-{
-    ClearVisited(G);
-    printf("Component of connected nodes:\n");
-    dfs2(G, v0);
-
-    // Pre každý uzol, ak nebol navštívený, zavoláme dfs2
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("Component of connected nodes:\n");
-            dfs2(G, i);
+void buildadjm(Graph G) {
+    int i, j;
+    for (i = 0; i < G->nodes; i++)
+        for (j = 0; j < G->nodes; j++) {
+            printf("enter 1 if there is an edge from %d to %d, otherwise enter 0 \n", i, j);
+            scanf("%d", &(G->adj[i][j]));
         }
+}
+
+void printadjm(Graph G) {
+    int i, j;
+    for (i = 0; i < G->nodes; i++) {
+        for (j = 0; j < G->nodes; j++)
+            printf(" %d", G->adj[i][j]);
+        putchar('\n');
     }
 }
 
-void dfs2(Graph G, int v)
-{
-    G->visited[v] = 1; // Označte uzol ako navštívený
-    printf("The node opened: %d\n", v);
+void ClearVisited(Graph G) {
+    int n;
+    for (n = 0; n < G->nodes; n++)
+        G->visited[n] = 0;
+}
 
-    for (int w = 0; w < G->nodes; w++) {
+// Depth-First Search (DFS)
+void dfs(Graph G, int v0) {
+    ClearVisited(G);
+    dfs2(G, v0);
+}
+
+void dfs2(Graph G, int v) {
+    int w;
+
+    printf("The node opened: %d\n", v);
+    G->visited[v] = 1;  // Mark the node as visited (opened)
+    for (w = 0; w < G->nodes; w++) {
         if (G->adj[v][w] == 1 && G->visited[w] == 0) {
+            printf("Edge: (%d, %d)\n", v, w);  // Output edge for DFS spanning tree
             dfs2(G, w);
         }
     }
-    G->visited[v] = 2; // Označte uzol ako uzavretý
+    G->visited[v] = 2;  // Mark the node as fully processed (closed)
 }
 
-void dfsst(Graph G, int v0)
-{
+// Breadth-First Search (BFS)
+void bfs(Graph G, int v0) {
     ClearVisited(G);
-    printf("Spanning tree edges:\n");
-    dfsst2(G, v0);
-
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            dfsst2(G, i);
-        }
-    }
-}
-
-void dfsst2(Graph G, int v)
-{
-    G->visited[v] = 1;
-
-    for (int w = 0; w < G->nodes; w++) {
-        if (G->adj[v][w] == 1 && G->visited[w] == 0) {
-            printf("Edge: %d - %d\n", v, w); // Vypíšte hranu
-            dfsst2(G, w);
-        }
-    }
-}
-
-void bfs(Graph G, int v0)
-{
-    ClearVisited(G);
-    printf("BFS traversal:\n");
-
-    LQueue Q = CreateQueue(); // Predpokladáme, že máme implementovanú frontu
-    Enqueue(Q, v0);
+    LQueue Q = CreateQueue();
+    Enqueue(v0, Q);
     G->visited[v0] = 1;
 
-    while (!IsEmpty(Q)) {
-        int v = Dequeue(Q);
+    while (!IsEmptyQueue(Q)) {
+        int v = FrontAndDequeue(Q);
         printf("The node opened: %d\n", v);
 
         for (int w = 0; w < G->nodes; w++) {
             if (G->adj[v][w] == 1 && G->visited[w] == 0) {
-                Enqueue(Q, w);
+                printf("Edge: (%d, %d)\n", v, w);  // Output edge for BFS spanning tree
                 G->visited[w] = 1;
+                Enqueue(w, Q);
             }
         }
     }
 
-    // Rovnako ako pri DFS, pre každú komponentu
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("BFS traversal for component starting at node %d:\n", i);
-            bfs(G, i); // Znovu zavoláme bfs pre nevisitované uzly
-        }
-    }
+    RemoveQueue(&Q);
 }
 
-void bfsst(Graph G, int v0)
-{
+// DFS Spanning Tree
+void dfsst(Graph G, int v0) {
     ClearVisited(G);
-    printf("Spanning tree edges (BFS):\n");
+    printf("DFS Spanning tree edges:\n");
+    dfs2(G, v0);
+}
 
-    LQueue Q = CreateQueue(); // Predpokladáme, že máme implementovanú frontu
-    Enqueue(Q, v0);
+// BFS Spanning Tree
+void bfsst(Graph G, int v0) {
+    ClearVisited(G);
+    LQueue Q = CreateQueue();
+    Enqueue(v0, Q);
     G->visited[v0] = 1;
+    printf("BFS Spanning tree edges:\n");
 
-    while (!IsEmpty(Q)) {
-        int v = Dequeue(Q);
+    while (!IsEmptyQueue(Q)) {
+        int v = FrontAndDequeue(Q);
 
         for (int w = 0; w < G->nodes; w++) {
             if (G->adj[v][w] == 1 && G->visited[w] == 0) {
-                printf("Edge: %d - %d\n", v, w); // Vypíšte hranu
-                Enqueue(Q, w);
+                printf("Edge: (%d, %d)\n", v, w);  // Output edge for BFS spanning tree
                 G->visited[w] = 1;
+                Enqueue(w, Q);
             }
         }
     }
 
-    // Rovnako ako pri DFS, pre každú komponentu
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("BFS spanning tree for component starting at node %d:\n", i);
-            bfsst(G, i); // Znovu zavoláme bfsst pre nevisitované uzly
-        }
-    }
+    RemoveQueue(&Q);
 }
