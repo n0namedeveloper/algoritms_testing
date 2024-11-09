@@ -1,218 +1,192 @@
+// graph.c
+
 #include <stdio.h>
 #include <stdlib.h>
 #include "err.h"
 #include "graph.h"
 #include "lqueue.h"
 
-#define MAX_NODES 100  // Максимальное количество узлов
-
 struct GraphRecord {
-    int adj[MAX_NODES][MAX_NODES];  // Матрица смежности
-    int visited[MAX_NODES];         // Массив посещений
-    int nodes;                      // Количество узлов
+    int adj[max][max];
+    int visited[max];
+    int nodes;
 };
 
-// Создание графа
+// Function to create a graph with a specified number of nodes
 Graph CreateGraph(int NodesCount) {
-    if (NodesCount > MAX_NODES || NodesCount <= 0) {
-        Error("Invalid node count! Must be between 1 and MAX_NODES.");
+    if (NodesCount <= 0 || NodesCount > max) {
+        Error("Invalid number of nodes!");
+        return NULL;
     }
 
     Graph G = malloc(sizeof(struct GraphRecord));
-    if (G == NULL) {
-        Error("Out of space!");
-    }
-
+    if (G == NULL) Error("Out of space!!!");
     G->nodes = NodesCount;
-
-    // Инициализация матрицы смежности и массива посещений
-    for (int i = 0; i < NodesCount; i++) {
-        for (int j = 0; j < NodesCount; j++) {
-            G->adj[i][j] = 0;
-        }
-        G->visited[i] = 0;
-    }
-
+    ClearVisited(G); // Initialize visited nodes
     return G;
 }
 
-// Освобождение памяти графа
+// Function to free the allocated memory for the graph
 void DisposeGraph(Graph G) {
-    free(G);
+    if (G != NULL) {
+        free(G);
+    }
 }
 
-// Построение матрицы смежности
+// Function to build the adjacency matrix of a graph
 void buildadjm(Graph G) {
+    if (G == NULL) return;
+
     int i, j;
     for (i = 0; i < G->nodes; i++) {
         for (j = 0; j < G->nodes; j++) {
             printf("Enter 1 if there is an edge from %d to %d, otherwise enter 0: ", i, j);
-            scanf("%d", &(G->adj[i][j]));
+            scanf("%d", &G->adj[i][j]);
         }
     }
 }
 
-// Вывод матрицы смежности
+// Function to print the adjacency matrix
 void printadjm(Graph G) {
+    if (G == NULL) return;
+
     int i, j;
     for (i = 0; i < G->nodes; i++) {
-        for (j = 0; j < G->nodes; j++) {
+        for (j = 0; j < G->nodes; j++)
             printf(" %d", G->adj[i][j]);
-        }
         putchar('\n');
     }
 }
 
-// Очистка массива посещений
+// Function to clear the visited status of each node
 void ClearVisited(Graph G) {
-    for (int n = 0; n < G->nodes; n++) {
+    if (G == NULL) return;
+
+    for (int n = 0; n < G->nodes; n++)
         G->visited[n] = 0;
-    }
 }
 
-// Рекурсивная функция для DFS
-void dfs2(Graph G, int v) {
-    if (v < 0 || v >= G->nodes) {
-        printf("Error: Node index %d is out of bounds.\n", v);
+// Depth-First Search traversal with component checking
+void dfs(Graph G, int start) {
+    if (G == NULL || start < 0 || start >= G->nodes) {
+        printf("Invalid argument for DFS.\n");
         return;
     }
 
-    printf("Node opened: %d\n", v);
-    G->visited[v] = 1;  // Пометить узел как посещенный
+    ClearVisited(G);
+    for (int v = 0; v < G->nodes; v++) {
+        if (G->visited[v] == 0) {
+            printf("Component starting from node %d:\n", v);
+            dfs2(G, v);
+        }
+    }
+}
 
+// Helper function for DFS recursion
+void dfs2(Graph G, int v) {
+    if (G == NULL) return;
+
+    G->visited[v] = 1;
+    printf("Visited node: %d\n", v);
     for (int w = 0; w < G->nodes; w++) {
         if (G->adj[v][w] == 1 && G->visited[w] == 0) {
-            printf("Edge: (%d, %d)\n", v, w);  // Ребро остовного дерева
             dfs2(G, w);
         }
     }
+    G->visited[v] = 2;
 }
 
-// Обход DFS для всех компонент связности с проверкой на корректность аргументов
-void dfs(Graph G) {
-    if (G == NULL) {
-        printf("Error: Graph is NULL.\n");
-        return;
-    }
-    if (G->nodes <= 0 || G->nodes > MAX_NODES) {
-        printf("Error: Invalid number of nodes in the graph.\n");
-        return;
-    }
-
-    // Проверка значений на главной диагонали
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->adj[i][i] != 0) {
-            printf("Error: Self-loops are not allowed.\n");
-            return;
-        }
-    }
-
-    // Проверка значений вне главной диагонали
-    for (int i = 0; i < G->nodes; i++) {
-        for (int j = 0; j < G->nodes; j++) {
-            if (G->adj[i][j] < 0 || G->adj[i][j] > 1) {
-                printf("Error: Invalid adjacency matrix values.\n");
-                return;
-            }
-        }
-    }
-
-    ClearVisited(G);
-    printf("DFS traversal:\n");
-
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("Component starting at node: %d\n", i);
-            dfs2(G, i);
-        }
-    }
-}
-
-// Обход BFS для всех компонент связности с проверкой на корректность аргументов
-void bfs(Graph G) {
-    if (G == NULL || G->nodes <= 0 || G->nodes > MAX_NODES) {
-        printf("Error: Invalid graph or number of nodes.\n");
+// Depth-First Spanning Tree (DFSS) function
+void dfsst(Graph G, int start) {
+    if (G == NULL || start < 0 || start >= G->nodes) {
+        printf("Invalid argument for DFS Spanning Tree.\n");
         return;
     }
 
     ClearVisited(G);
-    printf("BFS traversal:\n");
+    for (int v = 0; v < G->nodes; v++) {
+        if (G->visited[v] == 0) {
+            printf("DFS Spanning Tree starting from node %d:\n", v);
+            dfsst2(G, v);
+        }
+    }
+}
 
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("Component starting at node: %d\n", i);
-            
-            LQueue Q = CreateQueue();
-            Enqueue(i, Q);
-            G->visited[i] = 1;
+// Helper function for DFS Spanning Tree recursion
+void dfsst2(Graph G, int v) {
+    if (G == NULL) return;
+
+    G->visited[v] = 1;
+    for (int w = 0; w < G->nodes; w++) {
+        if (G->adj[v][w] == 1 && G->visited[w] == 0) {
+            printf("Edge in DFS Spanning Tree: (%d, %d)\n", v, w);
+            dfsst2(G, w);
+        }
+    }
+    G->visited[v] = 2;
+}
+
+// Breadth-First Search traversal with component checking
+void bfs(Graph G, int start) {
+    if (G == NULL || start < 0 || start >= G->nodes) {
+        printf("Invalid argument for BFS.\n");
+        return;
+    }
+
+    ClearVisited(G);
+    LQueue Q = CreateQueue();
+
+    for (int v = 0; v < G->nodes; v++) {
+        if (G->visited[v] == 0) {
+            printf("Component starting from node %d:\n", v);
+            Enqueue(v, Q);
+            G->visited[v] = 1;
 
             while (!IsEmptyQueue(Q)) {
-                int v = FrontAndDequeue(Q);
-                printf("Node opened: %d\n", v);
+                int u = FrontAndDequeue(Q);
+                printf("Visited node: %d\n", u);
 
                 for (int w = 0; w < G->nodes; w++) {
-                    if (G->adj[v][w] == 1 && G->visited[w] == 0) {
-                        printf("Edge: (%d, %d)\n", v, w);  // Ребро остовного дерева
-                        G->visited[w] = 1;
+                    if (G->adj[u][w] == 1 && G->visited[w] == 0) {
                         Enqueue(w, Q);
+                        G->visited[w] = 1;
                     }
                 }
             }
-
-            RemoveQueue(&Q);
         }
     }
+    MakeEmptyQueue(Q);
+    RemoveQueue(&Q);
 }
 
-// DFS Spanning Tree для всех компонент связности
-void dfsst(Graph G) {
-    if (G == NULL || G->nodes <= 0 || G->nodes > MAX_NODES) {
-        printf("Error: Invalid graph or number of nodes.\n");
+// Breadth-First Spanning Tree (BFSS) function
+void bfsst(Graph G, int start) {
+    if (G == NULL || start < 0 || start >= G->nodes) {
+        printf("Invalid argument for BFS Spanning Tree.\n");
         return;
     }
 
     ClearVisited(G);
-    printf("DFS Spanning tree edges:\n");
+    LQueue Q = CreateQueue();
 
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("Component starting at node: %d\n", i);
-            dfs2(G, i);
-        }
-    }
-}
-
-// BFS Spanning Tree для всех компонент связности
-void bfsst(Graph G) {
-    if (G == NULL || G->nodes <= 0 || G->nodes > MAX_NODES) {
-        printf("Error: Invalid graph or number of nodes.\n");
-        return;
-    }
-
-    ClearVisited(G);
-    printf("BFS Spanning tree edges:\n");
-
-    for (int i = 0; i < G->nodes; i++) {
-        if (G->visited[i] == 0) {
-            printf("Component starting at node: %d\n", i);
-            
-            LQueue Q = CreateQueue();
-            Enqueue(i, Q);
-            G->visited[i] = 1;
+    for (int v = 0; v < G->nodes; v++) {
+        if (G->visited[v] == 0) {
+            printf("BFS Spanning Tree starting from node %d:\n", v);
+            Enqueue(v, Q);
+            G->visited[v] = 1;
 
             while (!IsEmptyQueue(Q)) {
-                int v = FrontAndDequeue(Q);
-
+                int u = FrontAndDequeue(Q);
                 for (int w = 0; w < G->nodes; w++) {
-                    if (G->adj[v][w] == 1 && G->visited[w] == 0) {
-                        printf("Edge: (%d, %d)\n", v, w);  // Ребро остовного дерева
-                        G->visited[w] = 1;
+                    if (G->adj[u][w] == 1 && G->visited[w] == 0) {
+                        printf("Edge in BFS Spanning Tree: (%d, %d)\n", u, w);
                         Enqueue(w, Q);
+                        G->visited[w] = 1;
                     }
                 }
             }
-
-            RemoveQueue(&Q);
         }
     }
+    MakeEmptyQueue(Q);
+    RemoveQueue(&Q);
 }
