@@ -1,3 +1,6 @@
+#include <"limits.h">
+#include <"matrix.h">
+
 int chainMatrixMultiplication(int *r, int n)
 {
 
