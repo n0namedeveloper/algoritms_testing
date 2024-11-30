@@ -1,55 +1,64 @@
 #include <stdio.h>
-#include "sort.h"
 
-void PrintArray(int a[], int n) {
-    for (int j = 0; j < n; j++) {  // Начинаем с индекса 0
-        printf("%2d ", a[j]);
+#define ASC 1  // РљРѕРЅСЃС‚Р°РЅС‚Р° РґР»СЏ РІРѕСЃС…РѕРґСЏС‰РµР№ СЃРѕСЂС‚РёСЂРѕРІРєРё
+#define DSC 0  // РљРѕРЅСЃС‚Р°РЅС‚Р° РґР»СЏ РЅРёСЃС…РѕРґСЏС‰РµР№ СЃРѕСЂС‚РёСЂРѕРІРєРё
+
+// Р¤СѓРЅРєС†РёСЏ РґР»СЏ РІС‹РІРѕРґР° РјР°СЃСЃРёРІР°
+void PrintArray(int A[], int n) {
+    for (int i = 1; i < n; i++) {
+        printf("%d ", A[i]);
     }
     printf("\n");
 }
 
-void bubbleSort(int a[], int n, int dir) {
-    int i, j, temp;
-    for (i = 0; i < n - 1; i++) {  // Начинаем с индекса 0
-        for (j = 0; j < n - i - 1; j++) {  // Уменьшаем диапазон
-            if ((dir == ASC && a[j] > a[j + 1]) || (dir == DSC && a[j] < a[j + 1])) {
-                // Swap
-                temp = a[j];
-                a[j] = a[j + 1];
-                a[j + 1] = temp;
+// BubbleSort СЃ РїСЂРѕРїСѓСЃРєРѕРј РЅСѓР»РµР№
+void bubbleSort(int A[], int n, int dir) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = n - 1; j > i; j--) {
+            if (A[j] != 0 && A[j - 1] != 0) {  // РџСЂРѕРїСѓСЃРєР°РµРј РЅСѓР»Рё
+                if ((dir == ASC && A[j - 1] > A[j]) || (dir == DSC && A[j - 1] < A[j])) {
+                    // РћР±РјРµРЅ СЌР»РµРјРµРЅС‚РѕРІ
+                    int temp = A[j];
+                    A[j] = A[j - 1];
+                    A[j - 1] = temp;
+                }
             }
         }
-        PrintArray(a, n);  // Печать текущего состояния массива
+        PrintArray(A, n);  // РџРµС‡Р°С‚СЊ РјР°СЃСЃРёРІР° РїРѕСЃР»Рµ РєР°Р¶РґРѕР№ РёС‚РµСЂР°С†РёРё
     }
 }
 
-void insertSort(int *A, int n, int dir) {
-    int i, j, value;
-    for (i = 1; i < n; i++) {  // Начинаем с индекса 1
-        value = A[i];
-        j = i - 1;
-        while (j >= 0 && ((dir == ASC && A[j] > value) || (dir == DSC && A[j] < value))) {
+// InsertionSort СЃ РїСЂРѕРїСѓСЃРєРѕРј РЅСѓР»РµР№
+void insertSort(int A[], int n, int dir) {
+    for (int i = 1; i < n; i++) {
+        if (A[i] == 0) continue;  // РџСЂРѕРїСѓСЃРєР°РµРј РЅСѓР»Рё
+        int value = A[i];
+        int j = i - 1;
+        while (j >= 0 && A[j] != 0 && ((dir == ASC && A[j] > value) || (dir == DSC && A[j] < value))) {
             A[j + 1] = A[j];
             j--;
         }
         A[j + 1] = value;
-        PrintArray(A, n);  // Печать текущего состояния массива
+        PrintArray(A, n);  // РџРµС‡Р°С‚СЊ РјР°СЃСЃРёРІР° РїРѕСЃР»Рµ РєР°Р¶РґРѕР№ РёС‚РµСЂР°С†РёРё
     }
 }
 
-void selectionSort(int a[], int n, int dir) {
-    int i, j, minmaxIdx, temp;
-    for (i = 0; i < n - 1; i++) {  // Начинаем с индекса 0
-        minmaxIdx = i;
-        for (j = i + 1; j < n; j++) {  // Уменьшаем диапазон
-            if ((dir == ASC && a[j] < a[minmaxIdx]) || (dir == DSC && a[j] > a[minmaxIdx])) {
+// SelectionSort СЃ РїСЂРѕРїСѓСЃРєРѕРј РЅСѓР»РµР№
+void selectionSort(int A[], int n, int dir) {
+    for (int i = 0; i < n - 1; i++) {
+        if (A[i] == 0) continue;  // РџСЂРѕРїСѓСЃРєР°РµРј РЅСѓР»Рё
+        int minmaxIdx = i;
+        for (int j = i + 1; j < n; j++) {
+            if (A[j] != 0 && ((dir == ASC && A[j] < A[minmaxIdx]) || (dir == DSC && A[j] > A[minmaxIdx]))) {
                 minmaxIdx = j;
             }
         }
-        // Swap
-        temp = a[i];
-        a[i] = a[minmaxIdx];
-        a[minmaxIdx] = temp;
-        PrintArray(a, n);  // Печать текущего состояния массива
+        // РћР±РјРµРЅ СЌР»РµРјРµРЅС‚РѕРІ
+        if (minmaxIdx != i && A[minmaxIdx] != 0) {
+            int temp = A[i];
+            A[i] = A[minmaxIdx];
+            A[minmaxIdx] = temp;
+        }
+        PrintArray(A, n);  // РџРµС‡Р°С‚СЊ РјР°СЃСЃРёРІР° РїРѕСЃР»Рµ РєР°Р¶РґРѕР№ РёС‚РµСЂР°С†РёРё
     }
 }
