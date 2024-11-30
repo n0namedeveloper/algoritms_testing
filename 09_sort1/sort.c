@@ -19,7 +19,7 @@ void bubbleSort(int a[], int n, int dir) {
             }
         }
         printf("Pass %d: ", i);
-        PrintArray(a, n, i);  // Р’С‹РІРѕРґ С‚РµРєСѓС‰РµРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ РјР°СЃСЃРёРІР°
+        PrintArray(a, n, i);  // Вывод текущего состояния массива
     }
 }
 
@@ -35,7 +35,7 @@ void insertSort(int *A, int n, int dir) {
         }
         A[j + 1] = value;
         printf("Pass %d: ", i - 1);
-        PrintArray(A, n, i - 1);  // Р’С‹РІРѕРґ С‚РµРєСѓС‰РµРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ РјР°СЃСЃРёРІР°
+        PrintArray(A, n, i - 1);  // Вывод текущего состояния массива
     }
 }
 
@@ -54,7 +54,7 @@ void selectionSort(int a[], int n, int dir) {
         a[i] = a[minmaxIdx];
         a[minmaxIdx] = temp;
         printf("Pass %d: ", i);
-        PrintArray(a, n, i);  // Р’С‹РІРѕРґ С‚РµРєСѓС‰РµРіРѕ СЃРѕСЃС‚РѕСЏРЅРёСЏ РјР°СЃСЃРёРІР°
+        PrintArray(a, n, i);  // Вывод текущего состояния массива
     }
 }
 
