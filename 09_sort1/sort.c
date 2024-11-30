@@ -5,7 +5,7 @@
 
 // Функция для вывода массива
 void PrintArray(int A[], int n) {
-    for (int i = 1; i < n; i++) {
+    for (int i = 1; i <= n; i++) {  // Изменено, чтобы включать последний элемент
         printf("%d ", A[i]);
     }
     printf("\n");
@@ -13,11 +13,10 @@ void PrintArray(int A[], int n) {
 
 // BubbleSort с пропуском нулей
 void bubbleSort(int A[], int n, int dir) {
-    for (int i = 0; i < n - 1; i++) {
-        for (int j = n - 1; j > i; j--) {
+    for (int i = 1; i <= n - 1; i++) {  // Изменено для индексации от 1
+        for (int j = n; j > i; j--) {
             if (A[j] != 0 && A[j - 1] != 0) {  // Пропускаем нули
                 if ((dir == ASC && A[j - 1] > A[j]) || (dir == DSC && A[j - 1] < A[j])) {
-                    // Обмен элементов
                     int temp = A[j];
                     A[j] = A[j - 1];
                     A[j - 1] = temp;
@@ -30,11 +29,11 @@ void bubbleSort(int A[], int n, int dir) {
 
 // InsertionSort с пропуском нулей
 void insertSort(int A[], int n, int dir) {
-    for (int i = 1; i < n; i++) {
+    for (int i = 2; i <= n; i++) {  // Начинаем с индекса 2
         if (A[i] == 0) continue;  // Пропускаем нули
         int value = A[i];
         int j = i - 1;
-        while (j >= 0 && A[j] != 0 && ((dir == ASC && A[j] > value) || (dir == DSC && A[j] < value))) {
+        while (j >= 1 && A[j] != 0 && ((dir == ASC && A[j] > value) || (dir == DSC && A[j] < value))) {
             A[j + 1] = A[j];
             j--;
         }
@@ -45,10 +44,10 @@ void insertSort(int A[], int n, int dir) {
 
 // SelectionSort с пропуском нулей
 void selectionSort(int A[], int n, int dir) {
-    for (int i = 0; i < n - 1; i++) {
+    for (int i = 1; i <= n - 1; i++) {
         if (A[i] == 0) continue;  // Пропускаем нули
         int minmaxIdx = i;
-        for (int j = i + 1; j < n; j++) {
+        for (int j = i + 1; j <= n; j++) {
             if (A[j] != 0 && ((dir == ASC && A[j] < A[minmaxIdx]) || (dir == DSC && A[j] > A[minmaxIdx]))) {
                 minmaxIdx = j;
             }
