@@ -1,63 +1,76 @@
 #include <stdio.h>
+#include "sort.h"
 
-#define ASC 1  // Константа для восходящей сортировки
-#define DSC 0  // Константа для нисходящей сортировки
-
-// Функция для вывода массива
-void PrintArray(int A[], int n) {
-    for (int i = 1; i <= n; i++) {  // Изменено, чтобы включать последний элемент
-        printf("%d ", A[i]);
-    }
+void PrintArray(int a[], int n) {
+    int j;
+    for (j = 1; j <= n; j++) printf("%2d ", a[j]);
     printf("\n");
 }
 
-// BubbleSort с пропуском нулей
-void bubbleSort(int A[], int n, int dir) {
-    for (int i = 1; i <= n - 1; i++) {  // Изменено для индексации от 1
-        for (int j = n; j > i; j--) {
-            if (A[j] != 0 && A[j - 1] != 0) {  // Пропускаем нули
-                if ((dir == ASC && A[j - 1] > A[j]) || (dir == DSC && A[j - 1] < A[j])) {
-                    int temp = A[j];
-                    A[j] = A[j - 1];
-                    A[j - 1] = temp;
-                }
+void bubbleSort(int a[], int n, int dir) {
+    int i, j, temp;
+    for (i = 1; i < n; i++) {
+        for (j = n; j >= i + 1; j--) {
+            // Определяем условие сравнения в зависимости от направления сортировки
+            int compare = (dir == ASC) ? (a[j - 1] > a[j]) : (a[j - 1] < a[j]);
+            if (compare) {
+                // Swap
+                temp = a[j - 1];
+                a[j - 1] = a[j];
+                a[j] = temp;
             }
         }
-        PrintArray(A, n);  // Печать массива после каждой итерации
+        // Вывод состояния массива после каждого прохода
+        PrintArray(a, n);
     }
+
+    // Вывод массива в конце
+
+    PrintArray(a, n);
 }
 
-// InsertionSort с пропуском нулей
-void insertSort(int A[], int n, int dir) {
-    for (int i = 2; i <= n; i++) {  // Начинаем с индекса 2
-        if (A[i] == 0) continue;  // Пропускаем нули
-        int value = A[i];
-        int j = i - 1;
-        while (j >= 1 && A[j] != 0 && ((dir == ASC && A[j] > value) || (dir == DSC && A[j] < value))) {
-            A[j + 1] = A[j];
-            j--;
+void insertSort(int *A, int n, int dir) {
+    PrintArray(A, n);
+
+    int i, j, value;
+    for (i = 2; i <= n; i++) {
+        value = A[i];
+        j = i - 1;
+        // Определяем условие сравнения в зависимости от направления сортировки
+        while (j >= 1) {
+            int compare = (dir == ASC) ? (A[j] > value) : (A[j] < value);
+            if (compare) {
+                A[j + 1] = A[j];
+                j--;
+            } else {
+                break;
+            }
         }
         A[j + 1] = value;
-        PrintArray(A, n);  // Печать массива после каждой итерации
+        // Вывод состояния массива после каждого прохода
+        PrintArray(A, n);
     }
 }
 
-// SelectionSort с пропуском нулей
-void selectionSort(int A[], int n, int dir) {
-    for (int i = 1; i <= n - 1; i++) {
-        if (A[i] == 0) continue;  // Пропускаем нули
-        int minmaxIdx = i;
-        for (int j = i + 1; j <= n; j++) {
-            if (A[j] != 0 && ((dir == ASC && A[j] < A[minmaxIdx]) || (dir == DSC && A[j] > A[minmaxIdx]))) {
-                minmaxIdx = j;
+void selectionSort(int a[], int n, int dir) {
+    PrintArray(a, n);
+
+    int i, j, minidx, temp;
+    for (i = 1; i < n; i++) {
+        minidx = i;
+        for (j = i + 1; j <= n; j++) {
+            // Определяем условие сравнения в зависимости от направления сортировки
+            int compare = (dir == ASC) ? (a[j] < a[minidx]) : (a[j] > a[minidx]);
+            if (compare) {
+                minidx = j;
             }
         }
-        // Обмен элементов
-        if (minmaxIdx != i && A[minmaxIdx] != 0) {
-            int temp = A[i];
-            A[i] = A[minmaxIdx];
-            A[minmaxIdx] = temp;
-        }
-        PrintArray(A, n);  // Печать массива после каждой итерации
+        // Swap
+        temp = a[i];
+        a[i] = a[minidx];
+        a[minidx] = temp;
+        // Вывод состояния массива после каждого прохода
+        PrintArray(a, n);
     }
 }
+
