@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "sort.h"
 
-void PrintArray(int a[], int n) {
+void PrintArray(int a[], int n, int prechod) {
     int j;
-    for (j = 1; j <= n; j++) printf("%2d ", a[j]);
+    for (j = 0; j <= n; j++) printf("%2d ", a[j]); 
     printf("\n");
 }
 
