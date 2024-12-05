@@ -23,7 +23,6 @@ void RadixSort(char* A[],int n,int k){
 void RadixSortQueue(char* A[], int n, int k) {
     int digit, pass;
     LQueue buckets[10];
-    TElem temp;
 
     // Создание массивов очередей (buckets)
     for (int i = 0; i < 10; i++) {
