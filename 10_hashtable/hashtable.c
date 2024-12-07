@@ -3,6 +3,8 @@
 #include <string.h>
 #include "hashtable.h"
 
+#define _GNU_SOURCE
+
 unsigned int Hash(char *key, int htsize) {
     int i;
     unsigned int value = 0;
