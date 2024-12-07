@@ -85,22 +85,25 @@ void HTdelete(PHASHTABLE t, char* key) {
     }
 }
 
-
 void HTprint(PHASHTABLE t) {
-    if (t == NULL) {
+    if (t == NULL) { // Проверяем, что передана валидная таблица
+        fprintf(stderr, "Ошибка: передана NULL таблица\n");
         return;
     }
 
     for (int i = 0; i < t->size; i++) {
-        printf("%d:", i);
         PNODE current = t->table[i];
-            while (current != NULL) {
-                printf(" %s", current->key);
-                current = current->next;
-            }
-
-        if (i != t->size - 1) {  // Проверка, чтобы избежать последней пустой строки
-            printf("\n");
+        printf("%d:", i); // Печатаем индекс текущего "ведра"
+        
+        if (current == NULL) {
+            printf(" "); // Для пустых уровней добавляем пробел
         }
+
+        while (current != NULL) { // Проходим по всем элементам на уровне
+            printf(" %s", current->key);
+            current = current->next;
+        }
+
+        printf("\n"); // Завершаем строку после каждого уровня
     }
 }
