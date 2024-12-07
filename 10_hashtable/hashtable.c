@@ -92,16 +92,15 @@ void HTprint(PHASHTABLE t) {
     }
 
     for (int i = 0; i < t->size; i++) {
-        printf("[%d]:", i);
+        printf("%d:", i);
         PNODE current = t->table[i];
-        if (current == NULL) {
-            printf("\n");
-        } else {
             while (current != NULL) {
                 printf(" %s", current->key);
                 current = current->next;
             }
+
+        if (i != t->size - 1) {  // Проверка, чтобы избежать последней пустой строки
+            printf("\n");
         }
-        printf("\n");
     }
 }
