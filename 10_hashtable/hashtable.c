@@ -1,9 +1,8 @@
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "hashtable.h"
-
-#define _GNU_SOURCE
 
 unsigned int Hash(char *key, int htsize) {
     int i;
