@@ -87,7 +87,6 @@ void HTdelete(PHASHTABLE t, char* key) {
 
 void HTprint(PHASHTABLE t) {
     if (t == NULL) { // Проверяем, что передана валидная таблица
-        fprintf(stderr, "Ошибка: передана NULL таблица\n");
         return;
     }
 
